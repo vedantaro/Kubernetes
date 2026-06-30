@@ -1,0 +1,66 @@
+# ============================================
+#            WHAT IS A REPLICASET?
+# ============================================
+#
+# A ReplicaSet makes sure a specific number of identical Pods are ALWAYS running.
+#
+# Real-life analogy:
+#   - Pod        = a worker doing a job
+#   - ReplicaSet = a manager who makes sure exactly 3 workers are always on duty
+#                  If one worker leaves (Pod crashes), the manager hires a new one automatically
+#
+# Why use a ReplicaSet?
+#   - High availability  — if a Pod dies, it gets replaced automatically
+#   - Load balancing     — multiple Pods can handle more traffic
+#   - Self-healing       — K8s keeps the desired number of Pods running at all times
+#
+# Key points:
+#   - "replicas: 3" means "always keep 3 copies of this Pod running"
+#   - The "selector" tells the ReplicaSet WHICH Pods to manage (using labels)
+#   - The "template" is the blueprint for creating new Pods
+#   - In production, use Deployments instead (Deployments use ReplicaSets internally
+#     but add rolling updates and rollback features)
+#
+# ============================================
+
+# apps/v1 because ReplicaSet belongs to the "apps" API group (not the basic v1)
+apiVersion: apps/v1
+
+# What we're creating — a ReplicaSet (manages multiple copies of a Pod)
+kind: ReplicaSet
+
+# Info about the ReplicaSet itself
+metadata:
+  name: learning                # Name of this ReplicaSet
+  labels:
+    app: learning               # Label to identify this ReplicaSet
+    type: front-end             # What role it plays
+
+# The specification — how the ReplicaSet should behave
+spec:
+
+  # How many copies (Pods) should always be running
+  replicas: 3
+
+  # Selector tells the ReplicaSet: "manage any Pod that has THESE labels"
+  # IMPORTANT: these labels MUST match the labels in the template below
+  selector:
+    matchLabels:
+      app: learning
+      type: front-end
+
+  # Template — the blueprint for each Pod the ReplicaSet creates
+  template:
+
+    # Metadata for each Pod (labels MUST match the selector above)
+    metadata:
+      name: learning                  # Pod name
+      labels:
+        app: learning                 # Must match selector
+        type: front-end               # Must match selector
+
+    # What runs inside each Pod
+    spec:
+      containers:
+        - name: nginx-container       # Friendly name for the container
+          image: nginx                # Docker image to use

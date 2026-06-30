@@ -1,0 +1,51 @@
+# ============================================
+#                WHAT IS A POD?
+# ============================================
+#
+# A Pod is the SMALLEST unit in Kubernetes.
+#
+# Think of it like a "box" that holds one or more containers (usually just one).
+#
+# Real-life analogy:
+#   - Container = a person doing a job (e.g., running your app)
+#   - Pod       = the office room where that person works
+#   - Node      = the building that holds many office rooms
+#   - Cluster   = the entire campus with all the buildings
+#
+# Why not just run a container directly?
+#   Because a Pod gives your container extra powers:
+#   - A shared network (containers in the same Pod can talk via localhost)
+#   - Shared storage (containers in the same Pod can share files)
+#   - Managed lifecycle (K8s can restart, monitor, and scale Pods automatically)
+#
+# Key points:
+#   - 1 Pod = usually 1 container (keep it simple)
+#   - Pods are temporary — they can be killed and recreated anytime
+#   - Never create Pods directly in production — use Deployments instead
+#     (Deployments auto-restart Pods if they crash)
+#
+# ============================================
+
+# Which version of the Kubernetes API to use (v1 is the stable/basic one)
+apiVersion: v1
+
+# What kind of thing we're creating — here it's a "Pod" (the smallest unit in K8s, runs your container)
+kind: Pod
+
+# Info "about" the Pod (like its name tag and labels)
+metadata:
+  # The name of this Pod — you'll use this name to find/manage it (e.g., kubectl get pod learning)
+  name: 'learning'
+
+  # Labels are key-value tags you stick on the Pod so you can group/filter them later
+  labels:
+    app: learning        # e.g., which app this pod belongs to
+    type: front-end      # e.g., what role it plays (front-end, back-end, database, etc.)
+
+# The actual "recipe" — what should run inside this Pod
+spec:
+  # List of containers to run inside this Pod (a Pod can have multiple containers, but usually just one)
+  containers:
+    # First (and only) container
+    - name: nginx-container   # A friendly name for this container
+      image: nginx             # The Docker image to use (this pulls "nginx" from Docker Hub)

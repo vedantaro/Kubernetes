@@ -1,0 +1,52 @@
+# ============================================
+#          WHAT IS LoadBalancer?
+# ============================================
+#
+# LoadBalancer creates a cloud load balancer (AWS/GCP/Azure)
+# that gives your app a PUBLIC IP accessible from the internet.
+#
+# Real-life analogy:
+#   - ClusterIP    = internal phone (employees only)
+#   - NodePort     = a side door with a specific number (30000+)
+#   - LoadBalancer = the main entrance with a billboard and receptionist
+#                    Anyone in the world can walk in
+#
+# How it works:
+#   Internet → Cloud Load Balancer (public IP) → Service → Pods
+#
+# What happens when you create a LoadBalancer Service?
+#   1. K8s asks the cloud provider (AWS/GCP/Azure) to create a Load Balancer
+#   2. The cloud gives it a public IP (e.g., 54.123.45.67)
+#   3. Traffic from the internet hits that IP → gets routed to your Pods
+#
+# Important:
+#   - Only works on cloud providers (AWS ELB, GCP LB, Azure LB)
+#   - On Minikube, it won't get an external IP (stays "pending")
+#   - Costs money! Each LoadBalancer Service = 1 cloud load balancer
+#
+# ============================================
+
+apiVersion: v1
+
+# Creating a Service
+kind: Service
+
+# Info about the Service
+metadata:
+  name: web-server              # Name of this Service
+
+# How the Service should work
+spec:
+
+  # LoadBalancer = accessible from the internet via a cloud load balancer
+  type: LoadBalancer
+
+  # Port mapping
+  ports:
+    - protocol: TCP               # Network protocol (TCP or UDP)
+      port: 80                    # Port the Service listens on (the public-facing port)
+      targetPort: 80              # Port on the Pod where the app runs
+
+  # Which Pods should this Service send traffic to?
+  selector:
+    name: frontend                # Finds all Pods with label "name: frontend"

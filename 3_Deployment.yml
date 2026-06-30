@@ -1,0 +1,71 @@
+# ============================================
+#            WHAT IS A DEPLOYMENT?
+# ============================================
+#
+# A Deployment is the RECOMMENDED way to run apps in Kubernetes.
+# It manages ReplicaSets, which in turn manage Pods.
+#
+# Real-life analogy:
+#   - Pod         = a worker doing a job
+#   - ReplicaSet  = a team lead making sure 3 workers are always on duty
+#   - Deployment  = the HR department that can:
+#                   → hire/fire workers (scale up/down)
+#                   → train workers on new skills (rolling updates)
+#                   → bring back old workers if new ones fail (rollback)
+#
+# Deployment vs ReplicaSet — what's the difference?
+#   - ReplicaSet  = keeps N pods running (that's it)
+#   - Deployment  = ReplicaSet + rolling updates + rollback + version history
+#
+# Why use a Deployment?
+#   - Rolling updates    — update your app without downtime (replaces Pods one by one)
+#   - Rollback           — if the new version is broken, go back to the previous one
+#   - Scaling            — easily change the number of Pods
+#   - Self-healing       — crashed Pods get replaced automatically
+#   - Version history    — keeps track of previous versions
+#
+# How it works under the hood:
+#   Deployment → creates a ReplicaSet → ReplicaSet creates Pods
+#
+# ============================================
+
+# apps/v1 because Deployment belongs to the "apps" API group
+apiVersion: apps/v1
+
+# What we're creating — a Deployment (the smart way to manage Pods)
+kind: Deployment
+
+# Info about the Deployment itself
+metadata:
+  name: learning                # Name of this Deployment
+  labels:
+    app: learning               # Label to identify this Deployment
+    type: front-end             # What role it plays
+
+# The specification — how the Deployment should behave
+spec:
+
+  # How many copies (Pods) should always be running
+  replicas: 3
+
+  # Selector tells the Deployment: "manage any Pod that has THESE labels"
+  # IMPORTANT: these labels MUST match the labels in the template below
+  selector:
+    matchLabels:
+      app: learning
+      type: front-end
+
+  # Template — the blueprint for each Pod the Deployment creates
+  template:
+
+    # Metadata for each Pod (labels MUST match the selector above)
+    metadata:
+      labels:
+        app: learning                 # Must match selector
+        type: front-end               # Must match selector
+
+    # What runs inside each Pod
+    spec:
+      containers:
+        - name: nginx-container       # Friendly name for the container
+          image: nginx                # Docker image to use

@@ -1,0 +1,150 @@
+# ============================================
+#        KUBERNETES (K8S) COMMANDS CHEATSHEET
+# ============================================
+
+
+# ---------- CLUSTER INFO ----------
+
+# Check which nodes (machines) are in your cluster
+kubectl get nodes
+
+# Get detailed info about a specific node
+kubectl describe node <node-name>
+
+
+# ---------- PODS (the smallest unit in K8s) ----------
+
+# List all running pods
+kubectl get pods
+
+# List all pods with extra details (IP, node, status)
+kubectl get pods -o wide
+
+# Get detailed info about a specific pod (events, errors, container status)
+kubectl describe pod <pod-name>
+
+# Create a pod from a YAML file
+kubectl apply -f <file.yaml>
+
+# Delete a pod
+kubectl delete pod <pod-name>
+
+# Delete a pod using its YAML file
+kubectl delete -f <file.yaml>
+
+# See logs of a pod (useful for debugging)
+kubectl logs <pod-name>
+
+# Open a terminal inside a running pod
+kubectl exec -it <pod-name> -- /bin/bash
+
+
+# ---------- REPLICASETS (keeps multiple copies of a Pod running) ----------
+
+# Create a ReplicaSet from a YAML file
+kubectl create -f 2_ReplicaSet.yml
+
+# List all ReplicaSets
+kubectl get replicaset
+
+# Get detailed info about a ReplicaSet
+kubectl describe replicaset <replicaset-name>
+
+# Update a ReplicaSet after editing the YAML file (e.g., changed replicas from 3 to 6)
+kubectl replace -f 2_ReplicaSet.yml
+
+# Scale replicas WITHOUT editing the YAML file (quick way to change count)
+kubectl scale --replicas=6 -f 2_ReplicaSet.yml
+
+# Scale using the ReplicaSet name instead of file
+kubectl scale --replicas=6 replicaset <replicaset-name>
+
+# Delete a ReplicaSet (also deletes all its Pods)
+kubectl delete replicaset <replicaset-name>
+
+# Delete a ReplicaSet using its YAML file
+kubectl delete -f 2_ReplicaSet.yml
+
+
+# ---------- DEPLOYMENTS (the recommended way to manage Pods) ----------
+
+# Create a Deployment from a YAML file
+kubectl apply -f 3_Deployment.yml
+
+# List all deployments
+kubectl get deployments
+
+# Get detailed info about a deployment
+kubectl describe deployment <deployment-name>
+
+# See the rollout status (is the update done yet?)
+kubectl rollout status deployment <deployment-name>
+
+# See rollout history (all previous versions)
+kubectl rollout history deployment <deployment-name>
+
+# Rollback to the previous version (if new version is broken)
+kubectl rollout undo deployment <deployment-name>
+
+# Scale a deployment (change number of Pods)
+kubectl scale --replicas=5 deployment <deployment-name>
+
+# Update the image without editing the YAML file
+kubectl set image deployment <deployment-name> nginx-container=nginx:1.25
+
+# Delete a deployment (also deletes its ReplicaSets and Pods)
+kubectl delete deployment <deployment-name>
+
+# Delete a deployment using its YAML file
+kubectl delete -f 3_Deployment.yml
+
+
+# ---------- SERVICES (stable address for your Pods) ----------
+
+# Create a Service from a YAML file
+kubectl apply -f 4_Services.yml
+
+# List all services
+kubectl get services
+
+# Short form (svc)
+kubectl get svc
+
+# Get detailed info about a service (shows endpoints, ports, selector)
+kubectl describe service <service-name>
+
+# See which Pod IPs a Service is routing to
+kubectl get endpoints <service-name>
+
+# Delete a service
+kubectl delete service <service-name>
+
+# Delete a service using its YAML file
+kubectl delete -f 4_Services.yml
+
+
+# ---------- NAMESPACES ----------
+
+# List all namespaces
+kubectl get namespaces
+
+# List pods in a specific namespace
+kubectl get pods -n <namespace-name>
+
+
+# ---------- GENERAL / HELPFUL ----------
+
+# See everything running in the cluster
+kubectl get all
+
+# Check the kubectl version
+kubectl version
+
+# View cluster info
+kubectl cluster-info
+
+# Watch pods in real-time (auto-refreshes)
+kubectl get pods --watch
+
+# Dry-run: test a YAML file without actually creating anything
+kubectl apply -f <file.yaml> --dry-run=client

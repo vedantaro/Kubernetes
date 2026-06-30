@@ -1,0 +1,74 @@
+# ============================================
+#           WHAT IS A Namespace?
+# ============================================
+#
+# Namespace = folders inside your K8s cluster to organize resources.
+#
+# Real-life analogy:
+#   Cluster    = a school building
+#   Namespace  = classrooms
+#   dev        = classroom for experiments
+#   staging    = classroom for practice tests
+#   production = classroom for final exams
+#
+# Why use Namespaces?
+#   - Organize resources (dev, staging, production separated)
+#   - Prevent naming conflicts (same Pod name can exist in different namespaces)
+#   - Access control (restrict who can access production namespace)
+#
+# ============================================
+
+# Namespace 1: Development environment
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+
+---
+
+# Namespace 2: Staging (testing before production)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging
+
+---
+
+# Namespace 3: Production (live users)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+
+---
+
+# ============================================
+# Deployment inside the "dev" namespace
+# ============================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: learning
+  namespace: dev                # ← This Deployment goes into the "dev" namespace
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: learning
+
+  template:
+    metadata:
+      labels:
+        app: learning
+
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx
+          envFrom:
+            - secretRef:
+                name: app-secret

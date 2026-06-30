@@ -1,0 +1,61 @@
+# ============================================
+#            WHAT IS A SERVICE?
+# ============================================
+#
+# A Service gives your Pods a STABLE address to be reached at.
+#
+# Problem it solves:
+#   Pods are temporary — they get new IP addresses every time they restart.
+#   So how do other apps find your Pod? → Use a Service!
+#
+# Real-life analogy:
+#   - Pods     = employees who keep changing desks
+#   - Service  = the reception desk (always at the same place)
+#   - Anyone who wants to talk to the employees goes to reception first,
+#     and reception routes them to the right person
+#
+# ============================================
+#          WHAT IS ClusterIP?
+# ============================================
+#
+# ClusterIP is the DEFAULT type of Service.
+# It creates an internal IP that only works INSIDE the cluster.
+#
+# Use case:
+#   - Your front-end Pod needs to talk to a Redis/database Pod
+#   - Redis Pod has a ClusterIP Service
+#   - Front-end calls the Service name ("learning") instead of the Pod IP
+#   - Only accessible from within the cluster (NOT from the internet)
+#
+# 3 types of Services:
+#   - ClusterIP    → internal only (inside the cluster)
+#   - NodePort     → exposes on each Node's IP at a static port (external access)
+#   - LoadBalancer → creates a cloud load balancer (AWS/GCP/Azure)
+#
+# ============================================
+
+# v1 because Services belong to the core API group
+apiVersion: v1
+
+# What we're creating — a Service (stable network address for Pods)
+kind: Service
+
+# Info about the Service
+metadata:
+  name: learning                # Name of this Service (other Pods can use this name to connect)
+
+# How the Service should work
+spec:
+
+  # ClusterIP = internal access only (default type)
+  type: ClusterIP
+
+  # Port mapping
+  ports:
+    - port: 6379                # The port the Service listens on (other Pods connect to this)
+      targetPort: 6379          # The port on the actual Pod where the app is running
+
+  # Selector — which Pods should this Service route traffic to?
+  # It finds all Pods with the label "name: redis" and sends traffic to them
+  selector:
+    name: redis
